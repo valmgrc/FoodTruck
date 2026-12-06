@@ -83,6 +83,10 @@ public class SistemaCorteObjeto : MonoBehaviour
             {
                 TutorialManager.Instance.NotificarIngredienteListoOSostenido();
             }
+            if (TutorialManager2.Instance != null)
+            {
+                TutorialManager2.Instance.NotificarIngredienteListoOSostenido();
+            }
 
         }
     }

@@ -2,10 +2,10 @@ using UnityEngine;
 
 public class ControladorBowl : MonoBehaviour
 {
-    public GameObject planoSopaMitad; 
-    public GameObject planoSopaLleno; 
+    public GameObject planoSopaMitad;
+    public GameObject planoSopaLleno;
 
-    public int porcionesServidas = 0; 
+    public int porcionesServidas = 0;
     public bool estaLleno => porcionesServidas >= 2;
 
     void Start()
@@ -20,7 +20,7 @@ public class ControladorBowl : MonoBehaviour
         if (cucharon != null && cucharon.tieneSopa && !estaLleno)
         {
             porcionesServidas++;
-            cucharon.VaciarEnVasija(); 
+            cucharon.VaciarEnVasija();
             ActualizarVisuales();
         }
     }
@@ -29,5 +29,11 @@ public class ControladorBowl : MonoBehaviour
     {
         if (planoSopaMitad != null) planoSopaMitad.SetActive(porcionesServidas == 1);
         if (planoSopaLleno != null) planoSopaLleno.SetActive(porcionesServidas >= 2);
+    }
+
+    public void VaciarBowlEnMesa()
+    {
+        porcionesServidas = 0;
+        ActualizarVisuales();
     }
 }

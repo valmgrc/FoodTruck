@@ -53,4 +53,16 @@ public class CucharonSystem : MonoBehaviour
         }
         return true;
     }
+
+    public bool TomarPorcionDeWok()
+    {
+        if (tieneSopa) return false;
+
+        tieneSopa = true;
+        if (visualSopaCucharon != null)
+        {
+            visualSopaCucharon.SetActive(true);
+        }
+        return true;
+    }
 }

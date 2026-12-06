@@ -17,10 +17,9 @@ public class TutorialManager : MonoBehaviour
     public TextMeshProUGUI textoContenido2;
     private CanvasGroup canvasGroup2;
 
-
-    public GameObject panelRecetarioVisual;  
+    public GameObject panelRecetarioVisual;
     public GameObject panelEmpaquetadoVisual;
-    public GameObject iconoTooltipTeclaN; 
+    public GameObject iconoTooltipTeclaN;
     private bool recetarioAbierto = false;
     private bool enFasePedidos = false;
 
@@ -31,20 +30,21 @@ public class TutorialManager : MonoBehaviour
     public Transform puntoInicioPreparacion;
     public TextMeshProUGUI textoPreparate;
 
-
-    public GameObject panelPopUpCocina;      
-    public GameObject tooltipTeclaP;    
-    public MonoBehaviour scriptMovimientoJugador; 
+    public GameObject panelPopUpCocina;
+    public GameObject panelPopUpConfirmarCarrito;
+    public GameObject tooltipTeclaP;
+    public MonoBehaviour scriptMovimientoJugador;
+    public MonoBehaviour scriptCamaraJugador;
     private bool popUpCocinaAbierto = false;
+    private bool confirmacionCarritoAbierta = false;
     private bool esperandoAbrirFoodTruck = false;
 
     public GeneradorClientes generadorClientes;
     public Transform jugadorTransform;
     public Transform puntoInicioClientes;
 
-
     public List<GameObject> objetosADesactivar = new List<GameObject>();
-    public List<GameObject> objetosGuiaOrganizacion = new List<GameObject>(); //pa que no se vea su outline de los fijos
+    public List<GameObject> objetosGuiaOrganizacion = new List<GameObject>(); // pa que no se vea su outline de los fijos
 
     public int totalVentanas = 2;
     private int ventanasAbiertas = 0;
@@ -77,7 +77,7 @@ public class TutorialManager : MonoBehaviour
     {
         BloquearObjetoOrganizacion();
 
-        MostrarQuest(1, "Tip", "Puedes moverte alrededor con W, A, S, D");
+        MostrarQuest(1, "Tip", "Puedes moverte alrededor con W, A, S, D y agacharte con C");
         Invoke("ActivarMisionRecetario", 1.5f);
 
         if (panelFadeNegro != null)
@@ -89,6 +89,7 @@ public class TutorialManager : MonoBehaviour
         if (textoPreparate != null) textoPreparate.gameObject.SetActive(false);
 
         if (panelPopUpCocina != null) panelPopUpCocina.SetActive(false);
+        if (panelPopUpConfirmarCarrito != null) panelPopUpConfirmarCarrito.SetActive(false);
         if (tooltipTeclaP != null) tooltipTeclaP.SetActive(false);
         if (panelEmpaquetadoVisual != null) panelEmpaquetadoVisual.SetActive(false);
     }
@@ -113,10 +114,22 @@ public class TutorialManager : MonoBehaviour
             return;
         }
 
+        if (confirmacionCarritoAbierta)
+        {
+            if (Input.GetKeyDown(KeyCode.P))
+            {
+                ConfirmarAbrirCarrito();
+            }
+            else if (Input.GetKeyDown(KeyCode.E))
+            {
+                CancelarAbrirCarrito();
+            }
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.N))
         {
             recetarioAbierto = !recetarioAbierto;
-
 
             GameObject panelActivoN = enFasePedidos ? panelEmpaquetadoVisual : panelRecetarioVisual;
 
@@ -155,20 +168,24 @@ public class TutorialManager : MonoBehaviour
         {
             if (Input.GetKeyDown(KeyCode.P))
             {
-                AlPresionarAbrirFoodTruck();
+                AbrirConfirmacionCarrito();
             }
         }
 
         if (esperandoAperturaVentanas && Input.GetMouseButtonDown(0) && !recetarioAbierto)
         {
-            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-            RaycastHit hit;
-            if (Physics.Raycast(ray, out hit, 6f))
+            Camera cam = Camera.main;
+            if (cam != null)
             {
-                VentanaPedidos ventana = hit.collider.GetComponentInParent<VentanaPedidos>();
-                if (ventana != null && !ventana.estaAbierta)
+                Ray ray = cam.ScreenPointToRay(Input.mousePosition);
+                RaycastHit hit;
+                if (Physics.Raycast(ray, out hit, 6f))
                 {
-                    ventana.AbrirVentana();
+                    VentanaPedidos ventana = hit.collider.GetComponentInParent<VentanaPedidos>();
+                    if (ventana != null && !ventana.estaAbierta)
+                    {
+                        ventana.AbrirVentana();
+                    }
                 }
             }
         }
@@ -177,7 +194,7 @@ public class TutorialManager : MonoBehaviour
     void ActivarMisionRecetario()
     {
         misionRecetarioActiva = true;
-        MostrarQuest(2, "Tip", "Puedes revisar tu recetario con la tecla N");
+        MostrarQuest(2, "Tip", "Puedes revisar tu receta a preparar con la tecla N");
     }
 
     void ActivarMisionOrganizacion()
@@ -228,6 +245,7 @@ public class TutorialManager : MonoBehaviour
             OcultarQuest(1);
         }
     }
+
     public void NotificarSopaLista()
     {
         misionServirActiva = true;
@@ -271,10 +289,13 @@ public class TutorialManager : MonoBehaviour
         if (jugadorTransform != null && puntoInicioPreparacion != null)
         {
             CharacterController controller = jugadorTransform.GetComponent<CharacterController>();
-            MonoBehaviour scriptCamara = jugadorTransform.GetComponentInChildren<Camera>()?.GetComponent<MonoBehaviour>();
+            MonoBehaviour camScript = scriptCamaraJugador != null
+                ? scriptCamaraJugador
+                : jugadorTransform.GetComponentInChildren<Camera>()?.GetComponent<MonoBehaviour>();
 
             if (controller != null) controller.enabled = false;
-            if (scriptCamara != null) scriptCamara.enabled = false;
+            if (scriptMovimientoJugador != null) scriptMovimientoJugador.enabled = false;
+            if (camScript != null) camScript.enabled = false;
 
             jugadorTransform.position = puntoInicioPreparacion.position;
             jugadorTransform.rotation = puntoInicioPreparacion.rotation;
@@ -289,7 +310,8 @@ public class TutorialManager : MonoBehaviour
             Physics.SyncTransforms();
 
             if (controller != null) controller.enabled = true;
-            if (scriptCamara != null) scriptCamara.enabled = true;
+            if (scriptMovimientoJugador != null) scriptMovimientoJugador.enabled = true;
+            if (camScript != null) camScript.enabled = true;
         }
 
         yield return new WaitForSeconds(0.5f);
@@ -317,7 +339,6 @@ public class TutorialManager : MonoBehaviour
         AbrirPopUpCocina();
     }
 
-
     void AbrirPopUpCocina()
     {
         if (panelPopUpCocina == null)
@@ -327,6 +348,7 @@ public class TutorialManager : MonoBehaviour
         }
 
         popUpCocinaAbierto = true;
+        confirmacionCarritoAbierta = false;
 
         Time.timeScale = 0f;
         if (scriptMovimientoJugador != null)
@@ -377,6 +399,72 @@ public class TutorialManager : MonoBehaviour
         IniciarMisionesCocina();
     }
 
+    void AbrirConfirmacionCarrito()
+    {
+        if (panelPopUpConfirmarCarrito == null)
+        {
+            AlPresionarAbrirFoodTruck();
+            return;
+        }
+
+        esperandoAbrirFoodTruck = false;
+        confirmacionCarritoAbierta = true;
+
+        Time.timeScale = 0f;
+        if (scriptMovimientoJugador != null)
+        {
+            scriptMovimientoJugador.enabled = false;
+        }
+
+        panelPopUpConfirmarCarrito.SetActive(true);
+        LeanTween.cancel(panelPopUpConfirmarCarrito);
+        panelPopUpConfirmarCarrito.transform.localScale = Vector3.zero;
+        LeanTween.scale(panelPopUpConfirmarCarrito, Vector3.one, 0.35f)
+            .setEaseOutBack()
+            .setIgnoreTimeScale(true);
+    }
+
+    void ConfirmarAbrirCarrito()
+    {
+        if (!confirmacionCarritoAbierta) return;
+        confirmacionCarritoAbierta = false;
+
+        if (panelPopUpConfirmarCarrito != null)
+        {
+            LeanTween.cancel(panelPopUpConfirmarCarrito);
+            panelPopUpConfirmarCarrito.SetActive(false);
+        }
+
+        AlPresionarAbrirFoodTruck();
+    }
+
+    void CancelarAbrirCarrito()
+    {
+        if (!confirmacionCarritoAbierta) return;
+        confirmacionCarritoAbierta = false;
+
+        if (panelPopUpConfirmarCarrito != null)
+        {
+            LeanTween.cancel(panelPopUpConfirmarCarrito);
+            panelPopUpConfirmarCarrito.SetActive(false);
+        }
+
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        if (scriptMovimientoJugador != null)
+        {
+            scriptMovimientoJugador.enabled = true;
+        }
+
+        if (tooltipTeclaP != null)
+        {
+            tooltipTeclaP.SetActive(true);
+        }
+        esperandoAbrirFoodTruck = true;
+    }
+
     void BloquearObjetoOrganizacion()
     {
         foreach (GameObject obj in objetosGuiaOrganizacion)
@@ -422,6 +510,18 @@ public class TutorialManager : MonoBehaviour
 
         esperandoAbrirFoodTruck = false;
 
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        if (scriptMovimientoJugador != null)
+        {
+            scriptMovimientoJugador.enabled = true;
+        }
+        if (scriptCamaraJugador != null)
+        {
+            scriptCamaraJugador.enabled = true;
+        }
 
         if (tooltipTeclaP != null)
         {
@@ -437,15 +537,11 @@ public class TutorialManager : MonoBehaviour
             recetarioAbierto = false;
             if (panelRecetarioVisual != null) panelRecetarioVisual.SetActive(false);
             if (panelEmpaquetadoVisual != null) panelEmpaquetadoVisual.SetActive(false);
-            Time.timeScale = 1f;
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
         }
 
         transicionIniciada = true;
         StartCoroutine(RutinaTransicionClientes());
     }
-
 
     IEnumerator RutinaTransicionClientes()
     {
@@ -466,10 +562,13 @@ public class TutorialManager : MonoBehaviour
         if (jugadorTransform != null && puntoInicioClientes != null)
         {
             CharacterController controller = jugadorTransform.GetComponent<CharacterController>();
-            MonoBehaviour scriptCamara = jugadorTransform.GetComponentInChildren<Camera>()?.GetComponent<MonoBehaviour>();
+            MonoBehaviour camScript = scriptCamaraJugador != null
+                ? scriptCamaraJugador
+                : jugadorTransform.GetComponentInChildren<Camera>()?.GetComponent<MonoBehaviour>();
 
             if (controller != null) controller.enabled = false;
-            if (scriptCamara != null) scriptCamara.enabled = false;
+            if (scriptMovimientoJugador != null) scriptMovimientoJugador.enabled = false;
+            if (camScript != null) camScript.enabled = false;
 
             jugadorTransform.position = puntoInicioClientes.position;
             jugadorTransform.rotation = puntoInicioClientes.rotation;
@@ -484,7 +583,8 @@ public class TutorialManager : MonoBehaviour
             Physics.SyncTransforms();
 
             if (controller != null) controller.enabled = true;
-            if (scriptCamara != null) scriptCamara.enabled = true;
+            if (scriptMovimientoJugador != null) scriptMovimientoJugador.enabled = true;
+            if (camScript != null) camScript.enabled = true;
         }
 
         if (textoPreparate != null)
@@ -509,7 +609,6 @@ public class TutorialManager : MonoBehaviour
             textoPreparate.gameObject.SetActive(false);
         }
 
-
         enFasePedidos = true;
         DesactivarScriptFasePedidos();
 
@@ -529,6 +628,7 @@ public class TutorialManager : MonoBehaviour
         misionEmpaquetadoActiva = true;
         MostrarQuest(2, "Tip", "Presiona N para aprender cómo empaquetar los platillos");
     }
+
     void DesactivarScriptFasePedidos()
     {
         foreach (GameObject obj in objetosADesactivar)
@@ -552,6 +652,7 @@ public class TutorialManager : MonoBehaviour
             }
         }
     }
+
     public void NotificarVentanaAbierta()
     {
         if (!esperandoAperturaVentanas) return;

@@ -71,7 +71,7 @@ public class ControladorOlla : MonoBehaviour
 
             if (!ingrediente.IntentarEntrarAOlla()) return;
 
-            if (ingrediente.tipo == IngredienteCocinable.TipoIngrediente.Daikon) cantidadDaikon++;
+            if (ingrediente.tipo == IngredienteCocinable.TipoIngrediente.Daikon) cantidadDaikon += 2;
             else if (ingrediente.tipo == IngredienteCocinable.TipoIngrediente.Cebollin) cantidadCebollin++;
             else if (ingrediente.tipo == IngredienteCocinable.TipoIngrediente.Mijo) cantidadMijo++;
 
@@ -154,7 +154,6 @@ public class ControladorOlla : MonoBehaviour
                 {
                     progresoActual += movimientoMagnitud * Time.deltaTime * 5f;
                     if (sliderProgresoMinijuego != null) sliderProgresoMinijuego.value = progresoActual;
-
 
                     if (!questOculto)
                     {

@@ -18,13 +18,12 @@ public class OrganizacionManager : MonoBehaviour
         }
     }
 
-
     public CestaConfiguracion[] cestas;
-
 
     public Material materialBlancoInvalido;
 
     public TutorialManager tutorialManager;
+    public TutorialManager2 tutorialManager2;
 
     public float distanciaRaycast = 6f;
     public LayerMask capasSuperficies = ~0;
@@ -53,10 +52,7 @@ public class OrganizacionManager : MonoBehaviour
             }
         }
 
-        if (tutorialManager != null)
-        {
-            tutorialManager.MostrarQuest(1, "Organización", "Haz clic en las cestas para sacar tus utensilios y acomodarlos");
-        }
+        NotificarQuestOrganizacion(1, "Organización", "Haz clic en las cestas para sacar tus utensilios y acomodarlos");
     }
 
     void Update()
@@ -111,9 +107,9 @@ public class OrganizacionManager : MonoBehaviour
                     {
                         SacarSiguienteDeCesta(cesta);
                     }
-                    else if (tutorialManager != null)
+                    else
                     {
-                        tutorialManager.MostrarQuest(1, "Organización", $"La {cesta.nombreCesta} ya está vacía.");
+                        NotificarQuestOrganizacion(1, "Organización", $"La {cesta.nombreCesta} ya está vacía.");
                     }
                     return;
                 }
@@ -134,11 +130,8 @@ public class OrganizacionManager : MonoBehaviour
         rotacionYActual = 0f;
         objetoEnMano.PrepararParaColocar();
 
-        if (tutorialManager != null)
-        {
-            int totalesRestantes = ContarObjetosRestantesTotales();
-            tutorialManager.MostrarQuest(1, "Organización", $"Acomoda: {objetoEnMano.nombreObjeto} (Clic para colocar, Rueda para rotar) - Faltan {totalesRestantes + 1}");
-        }
+        int totalesRestantes = ContarObjetosRestantesTotales();
+        NotificarQuestOrganizacion(1, "Organización", $"Acomoda: {objetoEnMano.nombreObjeto} (Clic para colocar, Rueda para rotar) - Faltan {totalesRestantes + 1}");
     }
 
     Vector3 NormalizarCelda(Vector3 pos)
@@ -220,9 +213,9 @@ public class OrganizacionManager : MonoBehaviour
         {
             IniciarSecuenciaTransicionPedidos();
         }
-        else if (tutorialManager != null)
+        else
         {
-            tutorialManager.MostrarQuest(1, "Organización", "Haz clic en una cesta para sacar el siguiente objeto");
+            NotificarQuestOrganizacion(1, "Organización", "Haz clic en una cesta para sacar el siguiente objeto");
         }
     }
 
@@ -262,9 +255,32 @@ public class OrganizacionManager : MonoBehaviour
                 cesta.objetoCesta.SetActive(false);
         }
 
+        NotificarTransicionOrganizacion(listaObjetosAcomodados);
+    }
+
+    private void NotificarQuestOrganizacion(int numeroPanel, string titulo, string contenido)
+    {
+        if (tutorialManager != null)
+        {
+            tutorialManager.MostrarQuest(numeroPanel, titulo, contenido);
+        }
+
+        if (tutorialManager2 != null)
+        {
+            tutorialManager2.MostrarQuest(numeroPanel, titulo, contenido);
+        }
+    }
+
+    private void NotificarTransicionOrganizacion(List<ObjetoEmpacado> listaObjetosAcomodados)
+    {
         if (tutorialManager != null)
         {
             tutorialManager.IniciarTransicionDesdeOrganizacion(listaObjetosAcomodados);
+        }
+
+        if (tutorialManager2 != null)
+        {
+            tutorialManager2.IniciarTransicionDesdeOrganizacion(listaObjetosAcomodados);
         }
     }
 }

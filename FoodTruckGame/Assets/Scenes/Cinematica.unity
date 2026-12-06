@@ -251,7 +251,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cb9a49399ead7749b2d56fcc1618568, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  numeroEscena: 1
+  numeroEscena: 2
 --- !u!4 &225001798
 Transform:
   m_ObjectHideFlags: 0

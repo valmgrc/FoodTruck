@@ -87,6 +87,17 @@ public class PlayerPickDrop : MonoBehaviour
                                 objectSelected.Grab(objectGrabPointTransform);
                             }
                         }
+                        else if (raycastHit.transform.CompareTag("VasijaGrande") || raycastHit.transform.name.Contains("VasijaGrande"))
+                        {
+                            if (objectGrabTelaTransform != null)
+                            {
+                                objectSelected.Grab(objectGrabTelaTransform);
+                            }
+                            else
+                            {
+                                objectSelected.Grab(objectGrabPointTransform);
+                            }
+                        }
                         else if (raycastHit.transform.TryGetComponent(out ControladorBowl bowl) && bowl.estaLleno)
                         {
                             if (objectGrabBowlLlenoTransform != null)

@@ -172,7 +172,8 @@ MonoBehaviour:
   distanciaMaxima: 7
   objetoBrillo: {fileID: 0}
   Contenido: 
-  Titulo: 
+  Titulo: Pescado
+  bloquearRotacion: 0
   velocidadRotacion: 200
 --- !u!114 &3530891429449994090
 MonoBehaviour:

@@ -10,7 +10,6 @@ public class ObjetoEmpacado : MonoBehaviour
 
     public List<MonoBehaviour> scriptsAControlar = new List<MonoBehaviour>();
 
-
     public float alturaApoyoY = 0f;
     public float alturaExtraApilado = 0.08f;
 
@@ -35,7 +34,6 @@ public class ObjetoEmpacado : MonoBehaviour
         todosLosColliders = GetComponentsInChildren<Collider>(true);
         todosLosRigidbodies = GetComponentsInChildren<Rigidbody>(true);
         todosLosRenderers = GetComponentsInChildren<Renderer>(true);
-
 
         foreach (var rb in todosLosRigidbodies)
         {
@@ -199,6 +197,42 @@ public class ObjetoEmpacado : MonoBehaviour
         }
 
         MantenerVerdurasEnCaja();
+    }
+
+    public void ActivarParaFasePedidos()
+    {
+        gameObject.SetActive(true);
+        AsegurarScriptsEstado(true);
+
+        foreach (var elem in elementosActivarAlTerminar)
+        {
+            if (elem != null) elem.SetActive(true);
+        }
+
+        foreach (var col in todosLosColliders)
+        {
+            if (col != null) col.enabled = true;
+        }
+
+        ObjectSelected[] selectables = GetComponentsInChildren<ObjectSelected>(true);
+        foreach (var sel in selectables)
+        {
+            if (sel != null)
+            {
+                sel.enabled = true;
+                sel.puedoInteractuar = true;
+            }
+        }
+
+        Rigidbody rbPadre = GetComponent<Rigidbody>();
+        foreach (var rb in todosLosRigidbodies)
+        {
+            if (rb != null && rb != rbPadre && estadoKinematicOriginal.ContainsKey(rb))
+            {
+                rb.isKinematic = estadoKinematicOriginal[rb];
+                rb.useGravity = estadoGravityOriginal[rb];
+            }
+        }
     }
 
     void AsegurarScriptsEstado(bool encender)

@@ -153,7 +153,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -40.667847, y: 65.91422}
+  m_AnchoredPosition: {x: -272, y: 65.91422}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1945619
@@ -176,7 +176,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 21e477f0cdece0c4c9c00b620f6e7495, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f72e66c7c2ac4054d82eef1e9efa673e, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6233,7 +6233,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cb9a49399ead7749b2d56fcc1618568, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  numeroEscena: 4
+  numeroEscena: 1
 --- !u!1 &1322606158
 GameObject:
   m_ObjectHideFlags: 0

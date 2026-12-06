@@ -377,6 +377,21 @@ public class ObjectSelected : MonoBehaviour
             ButtonPromptManager.Instance.OcultarPrompts();
         }
     }
+    public void LimpiarAgarreEntrega()
+    {
+        objectGrabPointTransform = null;
+        hayObjetoAgarrado = false;
+        if (objetoAgarradoActual == this)
+        {
+            objetoAgarradoActual = null;
+        }
+
+        if (ButtonPromptManager.Instance != null)
+        {
+            ButtonPromptManager.Instance.OcultarPrompts();
+        }
+    }
+
 
     private void FixedUpdate()
     {

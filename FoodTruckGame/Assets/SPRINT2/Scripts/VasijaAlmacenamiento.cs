@@ -31,6 +31,10 @@ public class VasijaAlmacenamiento : MonoBehaviour
                     {
                         TutorialManager.Instance.NotificarSopaServida();
                     }
+                    if (TutorialManager2.Instance != null)
+                    {
+                        TutorialManager2.Instance.NotificarSopaServida();
+                    }
                 }
             }
             else if (!cucharon.tieneSopa && porcionesActuales > 0 && porcionesCucharadasRestantes > 0)

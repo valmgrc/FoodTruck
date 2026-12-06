@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
 
 public class GeneradorClientes : MonoBehaviour
@@ -9,25 +8,23 @@ public class GeneradorClientes : MonoBehaviour
     public Transform puntoSpawn1;
     public Transform puntoDestino1;
     public Transform puntoMonedas1;
+    public Transform puntoBarra1;
     [HideInInspector] public bool punto1Ocupado = false;
 
     public Transform puntoSpawn2;
     public Transform puntoDestino2;
     public Transform puntoMonedas2;
+    public Transform puntoBarra2;
     [HideInInspector] public bool punto2Ocupado = false;
 
-
     public float tiempoMinimoDescanso = 10f;
-
     public float tiempoMaximoDescanso = 18f;
-
     public bool soloUnClienteALaVez = true;
 
-    private float tiempoParaSiguienteCliente = 5f; 
+    private float tiempoParaSiguienteCliente = 5f;
 
     void Update()
     {
-
         if (soloUnClienteALaVez && (punto1Ocupado || punto2Ocupado))
         {
             return;
@@ -44,7 +41,6 @@ public class GeneradorClientes : MonoBehaviour
         else
         {
             IntentarSpawnearCliente();
-
             tiempoParaSiguienteCliente = Random.Range(tiempoMinimoDescanso, tiempoMaximoDescanso);
         }
     }

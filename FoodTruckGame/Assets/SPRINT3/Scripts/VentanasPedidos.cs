@@ -57,11 +57,22 @@ public class VentanaPedidos : MonoBehaviour
         {
             TutorialManager.Instance.NotificarVentanaAbierta();
         }
+        if (TutorialManager2.Instance != null)
+        {
+            TutorialManager2.Instance.NotificarVentanaAbierta();
+        }
     }
 
     private void OnMouseEnter()
     {
         if (!estaAbierta && TutorialManager.Instance != null && TutorialManager.Instance.esperandoAperturaVentanas)
+        {
+            SetOutlines(true);
+            if (ButtonPromptManager.Instance != null)
+                ButtonPromptManager.Instance.MostrarPrompt("ClickIzq", "ABRIR VENTANA");
+        }
+
+        if (!estaAbierta && TutorialManager2.Instance != null && TutorialManager2.Instance.esperandoAperturaVentanas)
         {
             SetOutlines(true);
             if (ButtonPromptManager.Instance != null)
@@ -73,6 +84,11 @@ public class VentanaPedidos : MonoBehaviour
     {
         SetOutlines(false);
         if (ButtonPromptManager.Instance != null && TutorialManager.Instance != null && TutorialManager.Instance.esperandoAperturaVentanas)
+        {
+            ButtonPromptManager.Instance.OcultarPrompts();
+        }
+
+        if (ButtonPromptManager.Instance != null && TutorialManager2.Instance != null && TutorialManager2.Instance.esperandoAperturaVentanas)
         {
             ButtonPromptManager.Instance.OcultarPrompts();
         }
